@@ -1,16 +1,19 @@
 # React Quiz App with Sound & Confetti
 
-An interactive quiz application built with Next.js and React, featuring sound effects, confetti animations, timer functionality, and score tracking.
+An interactive quiz application built with Next.js and React, featuring sound effects, confetti animations, timer functionality, score tracking, and LinkedIn sharing.
 
 ## Features
 
-- ⏱️ 5-second timer per question with visual countdown
-- 🎯 8 quiz questions covering web development topics
-- 📊 Score tracking and results summary
-- 🎉 Confetti animation on correct answers
-- 🔊 Sound effects for correct/incorrect answers
-- 📈 Progress indicator
-- 🔄 Restart functionality
+- 🏠 **Home Page** - Welcome screen with instructions and level selection
+- 🎚️ **Difficulty Levels** - Choose from Easy (10s), Medium (5s), or Hard (3s) per question
+- ⏱️ **Dynamic Timer** - Timer duration based on selected difficulty level
+- 🎯 **8 Quiz Questions** - Covering web development topics (HTML, CSS, JavaScript, React)
+- 📊 **Score Tracking** - Real-time score display and final results summary
+- 🎉 **Confetti Animation** - Celebratory confetti on correct answers
+- 🔊 **Sound Effects** - Audio feedback for correct/incorrect answers
+- 📈 **Progress Indicator** - Visual progress bar showing quiz completion
+- 🔗 **LinkedIn Sharing** - Share your quiz results on LinkedIn
+- 🔄 **Restart Functionality** - Easy quiz restart or return to home
 
 ## Tech Stack
 
@@ -58,8 +61,9 @@ react-quiz-sound-confetti/
 ├── src/
 │   └── app/
 │       ├── Components/
-│       │   └── QuizApp.js
-│       ├── page.js
+│       │   ├── HomePage.js      # Home page with instructions and level selection
+│       │   └── QuizApp.js       # Main quiz component
+│       ├── page.js              # Main page with navigation logic
 │       ├── layout.js
 │       └── globals.css
 └── package.json

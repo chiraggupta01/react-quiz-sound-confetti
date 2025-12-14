@@ -68,7 +68,7 @@ const questions = [
   },
 ];
 
-export default function QuizApp() {
+export default function QuizApp({ level, onBackToHome }) {
     const buttonRef = useRef(null);
   const [currentQ, setCurrentQ] = useState(0);
   const [selectedOption, setSelectedOption] = useState(null);
@@ -76,7 +76,8 @@ export default function QuizApp() {
   const [showConfetti, setShowConfetti] = useState(false);
   const [score, setScore] = useState(0);
   const [showResults, setShowResults] = useState(false);
-  const [timer, setTimer] = useState(5);
+  const timerDuration = level?.timer || 5;
+  const [timer, setTimer] = useState(timerDuration);
   const [isTimerActive, setIsTimerActive] = useState(true);
 
   // Timer effect
@@ -99,7 +100,7 @@ export default function QuizApp() {
           setIsCorrect(null);
           if (currentQ < questions.length - 1) {
             setCurrentQ((prev) => prev + 1);
-            setTimer(5);
+            setTimer(timerDuration);
             setIsTimerActive(true);
           } else {
             setShowResults(true);
@@ -107,17 +108,17 @@ export default function QuizApp() {
         }, 2000);
       }
     }
-  }, [timer, isTimerActive, showResults, selectedOption, currentQ]);
+  }, [timer, isTimerActive, showResults, selectedOption, currentQ, timerDuration]);
 
   // Reset timer when question changes
   useEffect(() => {
     if (!showResults) {
-      setTimer(5);
+      setTimer(timerDuration);
       setIsTimerActive(true);
       setSelectedOption(null);
       setIsCorrect(null);
     }
-  }, [currentQ, showResults]);
+  }, [currentQ, showResults, timerDuration]);
 
   const playSound = (file) => {
     const audio = new Audio(file);
@@ -161,7 +162,7 @@ export default function QuizApp() {
       setIsCorrect(null);
       if (currentQ < questions.length - 1) {
         setCurrentQ((prev) => prev + 1);
-        setTimer(5);
+        setTimer(timerDuration);
         setIsTimerActive(true);
       } else {
         setShowResults(true);
@@ -175,8 +176,18 @@ export default function QuizApp() {
     setIsCorrect(null);
     setScore(0);
     setShowResults(false);
-    setTimer(5);
+    setTimer(timerDuration);
     setIsTimerActive(true);
+  };
+
+  const handleShareLinkedIn = () => {
+    const percentage = Math.round((score / questions.length) * 100);
+    const levelName = level?.name || "Quiz";
+    const shareText = `I just scored ${score}/${questions.length} (${percentage}%) on the ${levelName} level quiz! 🎯\n\nTest your knowledge: `;
+    const url = encodeURIComponent(window.location.href);
+    const text = encodeURIComponent(shareText);
+    const linkedInUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${url}`;
+    window.open(linkedInUrl, "_blank", "width=600,height=400");
   };
 
   if (showResults) {
@@ -186,6 +197,14 @@ export default function QuizApp() {
         <div className="bg-white p-8 rounded-2xl shadow-lg w-full max-w-md text-center">
           <h2 className="text-3xl font-bold mb-4">Quiz Completed! 🎉</h2>
           
+          {level && (
+            <div className="mb-4">
+              <span className="inline-block px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-sm font-semibold">
+                {level.name} Level
+              </span>
+            </div>
+          )}
+
           <div className="mb-6">
             <div className="text-6xl font-bold mb-2 text-blue-600">
               {score}/{questions.length}
@@ -205,12 +224,32 @@ export default function QuizApp() {
             </p>
           </div>
 
-          <button
-            onClick={handleRestart}
-            className="w-full bg-blue-600 text-white py-3 rounded-lg hover:bg-blue-700 font-semibold text-lg transition-colors"
-          >
-            Restart Quiz
-          </button>
+          <div className="space-y-3">
+            <button
+              onClick={handleShareLinkedIn}
+              className="w-full bg-[#0077b5] text-white py-3 rounded-lg hover:bg-[#006399] font-semibold text-lg transition-colors flex items-center justify-center gap-2"
+            >
+              <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.72v20.56C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.28V1.72C24 .774 23.2 0 22.222 0h.003z"/>
+              </svg>
+              Share on LinkedIn
+            </button>
+            
+            <div className="grid grid-cols-2 gap-3">
+              <button
+                onClick={handleRestart}
+                className="bg-blue-600 text-white py-3 rounded-lg hover:bg-blue-700 font-semibold transition-colors"
+              >
+                Restart Quiz
+              </button>
+              <button
+                onClick={onBackToHome}
+                className="bg-gray-600 text-white py-3 rounded-lg hover:bg-gray-700 font-semibold transition-colors"
+              >
+                Back to Home
+              </button>
+            </div>
+          </div>
         </div>
       </div>
     );
@@ -240,12 +279,17 @@ export default function QuizApp() {
         </div>
 
         {/* Timer */}
-        <div className="mb-4 flex justify-center">
+        <div className="mb-4 flex justify-between items-center">
+          {level && (
+            <span className="text-sm font-medium text-gray-600">
+              Level: <span className="font-bold">{level.name}</span>
+            </span>
+          )}
           <div
             className={`px-4 py-2 rounded-lg font-bold text-lg ${
-              timer <= 2
+              timer <= Math.floor(timerDuration * 0.4)
                 ? "bg-red-100 text-red-600 animate-pulse"
-                : timer <= 3
+                : timer <= Math.floor(timerDuration * 0.6)
                 ? "bg-yellow-100 text-yellow-600"
                 : "bg-green-100 text-green-600"
             }`}
